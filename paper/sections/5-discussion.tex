@@ -1,0 +1,38 @@
+\section{Discussion and conclusion}
+\label{sec:discussion}
+\textbf{What the results mean.} The optimizer's memory and the network's weights both carry plasticity loss, at
+different times. Adam's $v$ records which weights have been idle, and an idle weight that starts receiving gradients
+again takes a step far larger than the rest. On fresh weights this slows the first few tasks; on the aged network
+itself it costs at most a few points. The lasting damage is units that never fire, which receive no gradient and
+which no optimizer state can revive. The two stages are consistent with the negative result of \citet{lyle2023understanding}: resetting
+the optimizer clears the first stage and cannot reach the second. It also suggests why resetting Adam helps in deep
+RL \citep{asadi2023resetting}: when targets change repeatedly, the first stage recurs at every change.
+
+\textbf{Revival interacts with the optimizer.} Methods that revive units fix the second stage, but they restart the
+revived weights with a zero $v$ under a shared step counter, which recreates the first. Eq.~\ref{eq:ratio} predicts the size of
+the resulting steps, the measurements match it, and at learning rate $10^{-3}$ most revived units stop firing again
+within the task. In our wider MLP, where ReDo alone reaches full accuracy, the re-death does not show in accuracy. A floor on the revived weights' $v$ is a one-line change
+that cuts re-death. The same issue may apply wherever practitioners zero Adam's state for re-initialized units,
+including dead-feature resampling in sparse autoencoders, which we have not tested.
+
+\textbf{Relation to metaplasticity.} In the BCM rule a quiet neuron becomes easier to strengthen, and its threshold
+returns to normal soon after activity resumes \citep{bienenstock1982theory,abraham1996metaplasticity}. Adam's
+$1/\sqrt{v}$ gain has the same dependence on recent activity, but it returns to normal only after about 1{,}000
+steps. The floor limits how far the gain can rise above that of neighboring weights, and our results suggest that
+this limit matters most when a long-silent unit is brought back. A possible biological analogue of the second
+stage is activity-dependent synaptic pruning, in which connections that carry little activity are removed and new
+ones form; ReDo plays the role of the new growth.
+
+\textbf{Limitations.} All streams are random-label memorization or permuted inputs on MNIST and CIFAR-100; plasticity
+loss under natural task sequences, gradual change \citep{liu2026gradual} or reinforcement learning may involve other
+mechanisms. The results with significant gains are on MLPs and a small CNN; on ResNet-18 the second stage appeared only with group
+normalization at a high learning rate, and the floor's gain over ReDo there is not significant with 4 seeds. The swap
+experiment equalizes step sizes, which isolates direction but changes the optimizer's natural behavior. Restarting
+revived weights with their own bias correction removes re-death yet underperforms ReDo on MLP-256 at learning rate
+$10^{-3}$, and we have not found why. The cost and benefit of the floor depend on its strength $c$, which we
+set to 0.1 or 0.3 without a broader search.
+
+\textbf{Next steps.} Test the revived-weight floor in ReDo's original setting (deep RL on Atari) and with continual
+backprop at replacement rates that keep up with the stream; run the swap experiment at ResNet scale; and find the
+cause of the fresh-Adam restart's deficit, which is the one case in our data where the live-unit count does not
+predict accuracy.

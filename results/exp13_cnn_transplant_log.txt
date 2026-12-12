@@ -1,0 +1,14 @@
+# exp13 CNN transplant, run on cloud computer "Physics 240 exp9 B". Accuracy after 500 steps of a new random-label task.
+# |n = natural steps, |m = steps matched to the fresh/fresh reference. dormant = dead-unit fraction of the aged CNN.
+seed 0 K=1 dormant=0.37: W_0,S_0=0.368 W_K,S_K|n=0.486 W_K,S_K|m=0.558 W_K,S_0|n=0.548 W_K,S_0|m=0.628 W_0,S_K|n=0.256 W_0,S_K|m=0.259 W_0,v_K|m=0.268 W_0,v_mean|m=0.391 W_0,v_floor|m=0.346
+seed 1 K=1 dormant=0.43: W_0,S_0=0.428 W_K,S_K|n=0.593 W_K,S_K|m=0.570 W_K,S_0|n=0.595 W_K,S_0|m=0.667 W_0,S_K|n=0.408 W_0,S_K|m=0.332 W_0,v_K|m=0.343 W_0,v_mean|m=0.417 W_0,v_floor|m=0.412
+seed 2 K=1 dormant=0.31: W_0,S_0=0.460 W_K,S_K|n=0.668 W_K,S_K|m=0.683 W_K,S_0|n=0.678 W_K,S_0|m=0.715 W_0,S_K|n=0.264 W_0,S_K|m=0.304 W_0,v_K|m=0.273 W_0,v_mean|m=0.469 W_0,v_floor|m=0.407
+seed 0 K=3 dormant=0.32: W_0,S_0=0.445 W_K,S_K|n=0.189 W_K,S_K|m=0.291 W_K,S_0|n=0.274 W_K,S_0|m=0.296 W_0,S_K|n=0.231 W_0,S_K|m=0.255 W_0,v_K|m=0.262 W_0,v_mean|m=0.384 W_0,v_floor|m=0.396
+seed 1 K=3 dormant=0.48: W_0,S_0=0.382 W_K,S_K|n=0.112 W_K,S_K|m=0.128 W_K,S_0|n=0.133 W_K,S_0|m=0.122 W_0,S_K|n=0.287 W_0,S_K|m=0.304 W_0,v_K|m=0.305 W_0,v_mean|m=0.370 W_0,v_floor|m=0.390
+seed 2 K=3 dormant=0.28: W_0,S_0=0.484 W_K,S_K|n=0.213 W_K,S_K|m=0.386 W_K,S_0|n=0.328 W_K,S_0|m=0.407 W_0,S_K|n=0.264 W_0,S_K|m=0.290 W_0,v_K|m=0.304 W_0,v_mean|m=0.419 W_0,v_floor|m=0.417
+seed 0 K=10 dormant=0.57: W_0,S_0=0.389 W_K,S_K|n=0.104 W_K,S_K|m=0.095 W_K,S_0|n=0.104 W_K,S_0|m=0.095 W_0,S_K|n=0.670 W_0,S_K|m=0.333 W_0,v_K|m=0.354 W_0,v_mean|m=0.412 W_0,v_floor|m=0.387
+seed 1 K=10 dormant=0.59: W_0,S_0=0.461 W_K,S_K|n=0.107 W_K,S_K|m=0.101 W_K,S_0|n=0.107 W_K,S_0|m=0.101 W_0,S_K|n=0.539 W_0,S_K|m=0.400 W_0,v_K|m=0.403 W_0,v_mean|m=0.485 W_0,v_floor|m=0.504
+seed 2 K=10 dormant=0.58: W_0,S_0=0.458 W_K,S_K|n=0.115 W_K,S_K|m=0.115 W_K,S_0|n=0.115 W_K,S_0|m=0.115 W_0,S_K|n=0.518 W_0,S_K|m=0.361 W_0,v_K|m=0.398 W_0,v_mean|m=0.479 W_0,v_floor|m=0.468
+seed 0 K=30 dormant=0.57: W_0,S_0=0.445 W_K,S_K|n=0.113 W_K,S_K|m=0.113 W_K,S_0|n=0.113 W_K,S_0|m=0.113 W_0,S_K|n=0.440 W_0,S_K|m=0.425 W_0,v_K|m=0.439 W_0,v_mean|m=0.448 W_0,v_floor|m=0.457
+seed 1 K=30 dormant=0.59: W_0,S_0=0.430 W_K,S_K|n=0.116 W_K,S_K|m=0.102 W_K,S_0|n=0.116 W_K,S_0|m=0.102 W_0,S_K|n=0.116 W_0,S_K|m=0.442 W_0,v_K|m=0.432 W_0,v_mean|m=0.426 W_0,v_floor|m=0.433
+seed 2 K=30 dormant=0.58: W_0,S_0=0.503 W_K,S_K|n=0.115 W_K,S_K|m=0.100 W_K,S_0|n=0.115 W_K,S_0|m=0.100 W_0,S_K|n=0.404 W_0,S_K|m=0.503 W_0,v_K|m=0.505 W_0,v_mean|m=0.498 W_0,v_floor|m=0.491

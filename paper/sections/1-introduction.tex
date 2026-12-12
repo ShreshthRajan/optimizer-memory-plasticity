@@ -1,0 +1,44 @@
+\section{Introduction}
+Brains and deployed machine-learning systems both have to keep learning after they have already learned a great
+deal. Deep networks do this poorly. Trained on a long sequence of tasks, a network gradually loses the ability to
+fit new ones even when it is given as many steps as before \citep{dohare2024loss,lyle2023understanding}. This
+\emph{loss of plasticity} differs from catastrophic forgetting: the failure is on new tasks, not old ones.
+
+Neuroscience has a name for the rules by which a synapse's history changes how easily it can change:
+metaplasticity \citep{abraham1996metaplasticity}. In the Bienenstock--Cooper--Munro (BCM) model of cortical
+learning \citep{bienenstock1982theory}, a neuron's threshold for strengthening its synapses slides down after a
+period of low activity, so a neuron that has been quiet becomes easier to strengthen. The threshold tracks the
+neuron's recent activity, so it returns to its usual level soon after input returns.
+
+Adam \citep{kingma2015adam}, the most widely used optimizer for deep networks, has a rule of the same kind. For
+every weight it keeps a running average of the gradient ($m$) and of the squared gradient ($v$), and it divides
+each step by $\sqrt{v}$. A weight whose recent gradients were small therefore takes a larger step, as a quiet BCM
+neuron is easier to strengthen. We call the pair $(m,v)$ the \emph{optimizer state}. Because the state carries
+information from old tasks into new ones, it is a natural suspect for loss of plasticity. Yet resetting it to zero
+does not restore plasticity \citep{lyle2023understanding}, while methods that change the weights do, such as
+re-initializing units that have stopped responding (ReDo; \citep{sokar2023dormant}) or shrinking the weights and
+adding noise \citep{ash2020warm}. Why resets fail has not been explained.
+
+We ask a direct question: \emph{when a network has lost plasticity, is the damage stored in the optimizer state or
+in the weights?} We call a network that has already trained on $K$ tasks \emph{aged} and a newly initialized one
+\emph{fresh}; a fresh optimizer state is all zeros. Our experiment swaps the two parts: it trains fresh weights with
+an aged state, and aged weights with a fresh state, on the same new task. We hypothesize that Adam's $v$ acts like
+BCM's sliding threshold but recovers far more slowly than the gradient it tracks, so that weights which were silent
+and then start receiving gradients take steps several times larger than their neighbors'.
+
+\textbf{Contributions.} Accuracy differences below are in percentage points.
+\begin{itemize}
+\item The swap shows two overlapping stages (Section~\ref{sec:swap}). For the first one or two tasks the aged
+optimizer state slows learning on fresh weights by about 5 points, while aged weights learn normally. From about
+three tasks on, the aged weights fail with any state and reach chance by eight tasks.
+\item The early harm sits in near-zero entries of $v$ on weights that start receiving gradients again
+(Section~\ref{sec:v}). No optimizer change we tested prevents the second stage, whose damage is units that never
+fire (Section~\ref{sec:long}).
+\item Reviving those units with ReDo recreates the early harm: a short calculation predicts that revived weights
+take steps about five times too large, which we measure, and many revived units stop firing again within the same
+task (Section~\ref{sec:revival}).
+\item A lower bound on the revived weights' $v$ reduces this second death and raises ReDo's accuracy on an MLP and
+a small CNN (Section~\ref{sec:repair}).
+\end{itemize}
+All of our tasks are random-label memorization streams, the standard stress test for plasticity. We do not claim
+that the same mechanisms dominate in natural task sequences or in reinforcement learning, which we did not test.

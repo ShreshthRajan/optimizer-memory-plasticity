@@ -1,0 +1,104 @@
+\section{Methods}
+\label{sec:methods}
+\subsection{Task streams}
+\textbf{Random-label MNIST} (main stream). We draw 2{,}000 images uniformly at random from the 60{,}000-image MNIST training set \citep{lecun1998gradient}, a new draw for each seed
+(28$\times$28 grayscale handwritten digits, pixel values scaled to $[0,1]$, flattened to 784 inputs), fixed for the
+whole run. Each \emph{task} assigns every image a new label drawn uniformly from $\{0,\dots,9\}$, independently of
+the digit and of earlier tasks, so classes are balanced in expectation and nothing learned on one task helps on the
+next. The network trains for 500 steps per task with minibatches of 128 drawn with replacement from the 2{,}000
+images, and we score training accuracy on all 2{,}000 images at the end of the task (chance is 0.10). A run is 100
+tasks (50 for the CNN). Because the task is memorization, there is no held-out split: the score measures only the
+ability to fit new labels, the standard stress test for plasticity \citep{lyle2023understanding,dohare2024loss}.
+A second random draw of 512 MNIST training images serves as probe inputs for measuring which units fire.
+
+\textbf{Permuted MNIST} (replication). Each task applies a new random permutation to the pixels of 10{,}000 MNIST
+training images with their true labels, trained with MLP-256 (below) at batch 128; we score accuracy on 2{,}000 held-out MNIST test images under the same
+permutation, over 100 tasks of 500 steps.
+
+\textbf{Random-label CIFAR-100} (scale). 2{,}500 CIFAR-100 training images \citep{krizhevsky2009learning}
+(32$\times$32 color, standardized per channel), new uniform labels over 100 classes each task, 500 steps of batch
+128 per task, 40 tasks with batch or no normalization and 30 with group normalization; chance is 0.01.
+
+\subsection{Networks and optimizer}
+The main network is an MLP with two hidden layers of 256 ReLU units (784--256--256--10; ``MLP-256''); we also use a
+4$\times$ wider MLP (1{,}024 units per layer; ``MLP-1024''), a small CNN (two 3$\times$3 convolutional layers with 16 and 32 channels, each
+followed by ReLU and 2$\times$2 max-pooling, then 64 ReLU units and a 10-way output), and ResNet-18 \citep{he2016deep}
+with a 3$\times$3 stem and no max-pooling, using batch normalization \citep{ioffe2015batch}, group normalization with
+8 groups \citep{wu2018group}, or no normalization. All networks use PyTorch's default initialization. Training
+minimizes cross-entropy with Adam \citep{kingma2015adam}, which we implement by hand so that its state can be read
+and edited. For each weight with gradient $g_t$ at step $t$,
+\begin{equation}
+m_t=\beta_1 m_{t-1}+(1-\beta_1)g_t,\qquad v_t=\beta_2 v_{t-1}+(1-\beta_2)g_t^2,
+\label{eq:moments}
+\end{equation}
+\begin{equation}
+\Delta w_t=-\eta\,\frac{\hat m_t}{\sqrt{\hat v_t}+\epsilon},\qquad \hat m_t=\frac{m_t}{1-\beta_1^{t}},\quad \hat v_t=\frac{v_t}{1-\beta_2^{t}},
+\label{eq:adam}
+\end{equation}
+with $\beta_1=0.9$, $\beta_2=0.999$, $\epsilon=10^{-8}$ unless stated. As in standard implementations, the step
+counter $t$ in the bias corrections is shared by all weights. We call $(m,v)$ the \emph{optimizer state}. We call a
+unit \emph{dead} if its output is zero on all 512 probe images (for convolutional channels, at every position), and
+its \emph{firing rate} the fraction of probe images on which its pre-activation is positive.
+
+\subsection{Interventions}
+Each intervention is applied at every task switch unless stated, and each is compared at its own best learning rate
+from a grid ($10^{-4}$ to $3\times10^{-3}$ for Adam, extended to $3\times10^{-5}$ for plain Adam and some resets;
+$10^{-3}$ to $3\times10^{-2}$ for SGD) chosen by mean end-of-task accuracy over all tasks, except where a learning
+rate is named. For several Adam arms the best learning rate is the grid's lowest, $10^{-4}$. Because every score is training
+accuracy on a memorization task, choosing the learning rate on the runs we report does not inflate a test score.
+Three terms recur below. Adam's \emph{bias correction} divides $m$ and $v$ by $1-\beta^t$
+(Eq.~\ref{eq:adam}) to offset their start at zero; standard implementations use one step count $t$ for all weights,
+so after a few thousand steps the correction is close to 1 everywhere. When ReDo re-initializes a dead unit, the
+unit's incoming and outgoing weights are its \emph{revived weights}. A revived unit that is dead again at the end of
+the same task counts as a \emph{re-death}.
+\begin{itemize}
+\item \textbf{Optimizer side.} Reset $m$, $v$, or both to zero and restart their bias correction; reset both with
+a linear learning-rate warmup over the first 100 steps of each task; $\beta_1\in\{0,0.5,0.9,0.99\}$;
+$\beta_2\in\{0.9,0.99\}$; $\epsilon=10^{-4}$; SGD with momentum 0.9; and a \emph{floor} on $v$:
+$\hat v_i\leftarrow\max(\hat v_i,\, c\,\bar v)$ for every weight $i$ at every step, where $\bar v$ is the mean
+of $\hat v$ over the weight's tensor and $c=0.1$ unless stated. The floor stops any weight's $v$ from falling below
+a fraction $c$ of its layer's average, which caps how much larger its step can be than its neighbors'.
+\item \textbf{Weight side.} Shrink-and-perturb \citep{ash2020warm}: $w\leftarrow 0.8w+0.1w_{\text{init}}$ with
+$w_{\text{init}}$ a fresh draw from the initialization. ReDo \citep{sokar2023dormant}: each dead unit gets fresh
+incoming weights and bias from the initialization, its outgoing weights are set to zero, and the optimizer state
+of all these entries is set to zero (for ResNet-18 a channel counts as dormant when its mean absolute activation is at most 0.1 times the layer's
+average, ReDo's original criterion).
+\item \textbf{Restarts of revived weights.} Variants of ReDo that differ only in how the revived entries' optimizer
+state restarts: keep their old $v$; set $v$ to its tensor mean; give them their own bias-correction counter for
+$m$ and $v$ (as in continual backprop's optimizer \citep{dohare2024loss}), for $m$ only, or for $v$ only; or apply
+the floor with $c\in\{0.03,0.1,0.3\}$ to revived entries only (during the task that follows their revival), to all
+other entries only, or to all entries.
+\end{itemize}
+
+\subsection{The swap experiment}
+\label{sec:swap-method}
+We train an MLP on the random-label stream for $K$ tasks and save its weights $W_K$ and state $S_K=(m,v)$, together
+with a fresh initialization $W_0$ and an empty state $S_0$. Each of the four pairs $(W_K,S_K)$, $(W_K,S_0)$,
+$(W_0,S_K)$, $(W_0,S_0)$ then trains on the same new task with the same minibatch sequence for 500 steps. Because an
+aged state changes step sizes as well as directions, we rescale every update of every pair to the root-mean-square
+size of the $(W_0,S_0)$ update at the same step, so the pairs differ only in update direction. The rescaling multiplies each
+whole update by one number, so it keeps the relative step sizes of different weights: an aged state can still give
+a few weights much larger steps than the rest. Without rescaling, the aged state still slows fresh weights for $K\le3$
+(0.88 to 0.92 against 0.96 accuracy) and from $K=5$ on speeds them slightly, because its steps are larger. We also run
+\emph{partial} swaps that give fresh weights the aged $m$ only, the aged $v$ only, the aged $v$ with its entries
+shuffled within each tensor, replaced by the tensor mean, or floored in one group of entries at a time.
+
+\subsection{Measurements and statistics}
+For revived units we record the mean absolute update of their incoming weights relative to the median over all
+other units, over steps 1--10, 11--50 and 51--500 after revival; their firing rate and mean pre-activation after 10,
+50 and 500 steps; and whether they are dead again at the end of the task. We predict end-of-task accuracy from the
+live-unit fraction and the learning rate by binning plain-Adam runs ($\beta_1\in\{0,0.5,0.9,0.99\}$) on live
+fraction (20 bins) at each learning rate and reading off held-out runs, reporting $R^2$ per intervention. The \emph{realized step size} is
+the root-mean-square of the actual weight update. Seeds: 5 for the swap and for every MLP ReDo comparison, 8 for the
+group-wise floor test, 3 for the unit life-cycle runs and most 100-task interventions, 4 for ResNet-18 with group
+normalization, 2 for the other ResNet-18 runs. We report mean $\pm$ standard deviation over seeds (medians and
+interquartile ranges where stated) and Welch's $t$-test for pairwise comparisons; the four headline comparisons of Section~\ref{sec:repair}
+are also Holm-corrected for multiple testing.
+
+\subsection{Software, compute and code}
+Code is written in PyTorch \citep{paszke2019pytorch} with NumPy \citep{harris2020array}, SciPy
+\citep{virtanen2020scipy} and Matplotlib \citep{hunter2007matplotlib}; MNIST is loaded from OpenML and CIFAR-100 from
+its authors' site. All code is our own; AI coding assistants wrote parts of it under our direction
+(Section~\ref{sec:ai}). MLP and CNN runs used CPUs (a laptop and cloud machines with 32 cores); ResNet-18 runs used
+the course's NVIDIA A10G and L4 GPUs. Code, raw results and an experiment log are at
+\url{https://github.com/ShreshthRajan/optimizer-memory-plasticity}.

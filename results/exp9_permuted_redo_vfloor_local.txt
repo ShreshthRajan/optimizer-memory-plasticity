@@ -1,0 +1,4 @@
+adam_b0.9_redo 0.0003 last10=0.933+-0.003 all=0.932+-0.002 dorm=0.046
+adam_b0.9_redo 0.001 last10=0.944+-0.001 all=0.944+-0.002 dorm=0.176
+adam_b0.9_redo_vfloor 0.0003 last10=0.935+-0.002 all=0.934+-0.002 dorm=0.052
+adam_b0.9_redo_vfloor 0.001 last10=0.943+-0.002 all=0.943+-0.002 dorm=0.155

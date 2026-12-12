@@ -1,0 +1,23 @@
+# exp9 on online Permuted-MNIST (100 tasks x 500 steps, MLP 784-256-256-10, 10k train images, 2k test), run on
+# cloud computer "Physics 240 exp9 permuted". End-of-task TEST accuracy, mean over 3 seeds. reset_v runs diverged
+# (non-finite activations crashed the rank diagnostic before the fix), so they are absent here.
+adam_b0                    lr=0.0003 n=3 first10=0.927 last10=0.921 all=0.925 dorm_last=0.095
+adam_b0                    lr=0.001 n=3 first10=0.938 last10=0.917 all=0.927 dorm_last=0.400
+adam_b0.5                  lr=0.0003 n=3 first10=0.926 last10=0.922 all=0.925 dorm_last=0.100
+adam_b0.5                  lr=0.001 n=3 first10=0.939 last10=0.920 all=0.927 dorm_last=0.414
+adam_b0.9                  lr=0.0003 n=3 first10=0.923 last10=0.918 all=0.923 dorm_last=0.128
+adam_b0.9                  lr=0.001 n=3 first10=0.938 last10=0.914 all=0.926 dorm_last=0.469
+adam_b0.9_reset_both       lr=0.0003 n=3 first10=0.916 last10=0.909 all=0.915 dorm_last=0.070
+adam_b0.9_reset_both       lr=0.001 n=3 first10=0.937 last10=0.911 all=0.922 dorm_last=0.377
+adam_b0.9_reset_both_wu    lr=0.0003 n=3 first10=0.908 last10=0.900 all=0.908 dorm_last=0.074
+adam_b0.9_reset_both_wu    lr=0.001 n=3 first10=0.933 last10=0.906 all=0.919 dorm_last=0.268
+adam_b0.9_reset_m          lr=0.0003 n=3 first10=0.924 last10=0.917 all=0.922 dorm_last=0.202
+adam_b0.9_reset_m          lr=0.001 n=3 first10=0.932 last10=0.909 all=0.919 dorm_last=0.575
+adam_b0.9_snp              lr=0.0003 n=3 first10=0.917 last10=0.921 all=0.922 dorm_last=0.020
+adam_b0.9_snp              lr=0.001 n=3 first10=0.940 last10=0.943 all=0.943 dorm_last=0.240
+adam_b0.9_snp_reset_both   lr=0.0003 n=3 first10=0.916 last10=0.922 all=0.921 dorm_last=0.039
+adam_b0.9_snp_reset_both   lr=0.001 n=3 first10=0.939 last10=0.942 all=0.941 dorm_last=0.179
+sgdm                       lr=0.01 n=3 first10=0.917 last10=0.918 all=0.923 dorm_last=0.137
+sgdm                       lr=0.03 n=3 first10=0.934 last10=0.915 all=0.923 dorm_last=0.265
+adam_b0.9_redo             lr=0.0003 n=3 first10=0.924 last10=0.934 all=0.933 dorm_last=0.044   (cloud B)
+adam_b0.9_redo             lr=0.001 n=3 first10=0.942 last10=0.943 all=0.944 dorm_last=0.179   (cloud B)

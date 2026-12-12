@@ -1,0 +1,182 @@
+\section{Results}
+\label{sec:results}
+
+\begin{figure}[t]
+\centering
+\includegraphics[scale=1]{figures/fig1_swap.pdf}
+\caption{\textbf{The aged optimizer state harms learning for the first few tasks; after that the damage is in the
+weights.} (a) Accuracy on a new random-label task after 500 steps for the four pairs of aged or fresh weights and
+aged or fresh optimizer state, against the number of tasks $K$ trained before the swap ($K$ axis linear up to 1 and
+logarithmic above); all pairs take equal-size steps. Points: mean $\pm$ SD over 5 seeds on one test task; shaded
+bands: interquartile range over 50 test tasks (10 per seed) for $K\le 8$. Dotted line: chance. (b) Fresh weights
+given the aged $v$ at $K=2$, with its near-zero entries raised to the floor in one group at a time; mean $\pm$ SD
+over 8 seeds.}
+\label{fig:swap}
+\end{figure}
+
+\subsection{Plasticity loss has two stages}
+\label{sec:swap}
+\textbf{After one or two tasks, the aged optimizer state slows learning even on fresh weights, while the aged
+weights learn normally} (Fig.~\ref{fig:swap}a). After one task, fresh weights trained with the aged state reach
+0.915 accuracy, against 0.964 with a fresh state. The gap is not an accident of one test task: over 50 different
+new tasks the median is 0.914 against 0.963, and the two interquartile ranges do not overlap.
+
+\textbf{From about three tasks on, the aged weights are the problem.} Aged weights lose 16 points against fresh
+ones at $K=3$ and 61 at $K=5$, and from $K=8$ they stay at chance whatever optimizer state they receive. The aged
+state's harm on fresh weights overlaps with this stage but shrinks, from 6 points at $K=3$ to 2 at $K=8$ and none by
+$K=30$. On the aged network itself, swapping in a fresh state changes accuracy by at most 6 points, so the state
+is the smaller part of the damage. The small CNN shows the same two stages with a longer first stage: the aged
+state slows fresh CNN weights for at least three tasks, and aged CNN weights are at chance from ten tasks on.
+
+\subsection{The early harm is near-zero $v$ on weights that start learning again}
+\label{sec:v}
+\textbf{Partial swaps at $K=2$ locate the early harm in which weights have a small $v$.} Fresh weights given only
+the aged $v$ do as badly as with the full aged state (0.904 for both), while the aged $m$ alone costs half as much.
+Shuffling the aged $v$ within each tensor keeps the deficit, and replacing every entry by the tensor mean removes
+it. The harm is therefore in where the small entries sit, not in the overall scale of $v$. After two tasks, 35\% of
+the first layer's $v$ entries are below a thousandth of their tensor's mean, and under Eq.~\ref{eq:adam} those
+weights take steps tens of times larger than the rest.
+
+\textbf{Raising the near-zero entries to a floor removes the deficit, but only for weights that receive gradients
+on the new task} (Fig.~\ref{fig:swap}b). About half of the first layer's near-zero entries belong to the 152 pixels
+that are blank in every training image. Those weights never receive a gradient, and flooring them changes nothing.
+Other near-zero entries belong to units that were dead in the aged network; on fresh weights those units fire, so
+their weights do receive gradients. Flooring them, or the remaining near-zero entries, recovers part of the gap, and
+flooring both recovers all of it. A near-zero $v$ is harmless while its weight is idle and harmful once the weight
+starts learning again. These oversized steps on long-idle weights mirror the BCM sliding threshold
+\citep{bienenstock1982theory}, with one difference: $v$ recovers over about 1{,}000 steps, so the oversized steps
+last far longer than in the biological rule.
+
+\begin{figure}[t]
+\centering
+\includegraphics[width=\linewidth]{figures/fig2_long_run.pdf}
+\caption{\textbf{Over 100 tasks, optimizer changes do not stop the decline and weight changes do.} (a) End-of-task
+accuracy on random-label MNIST, each intervention at its best learning rate (in parentheses), mean over 3 seeds (5
+for ReDo) with $\pm$ SD band, 5-task moving average. (b) Held-out $R^2$ when end-of-task accuracy is predicted from
+the fraction of live units and the learning rate, using a lookup built from plain-Adam runs only; negative values are
+drawn at 0.}
+\label{fig:long}
+\end{figure}
+
+\subsection{No change to the optimizer prevents the second stage}
+\label{sec:long}
+\textbf{Over 100 tasks, every optimizer-side intervention stays within 6 points of Adam's mean accuracy, and every
+one still declines} (Fig.~\ref{fig:long}a). Plain Adam at its best learning rate ($10^{-4}$) falls from 0.37 over
+the first ten tasks to 0.14 over the last ten, and at higher learning rates it ends at chance. Its mean over all
+tasks is 0.30; the resets, the other decay rates, the larger $\epsilon$, the floor and SGD all fall between 0.25
+and 0.35 (per-arm values in the repository). SGD briefly rises around task 40 before declining with the rest.
+Resetting $v$ alone diverges, because the stale $m$ is divided by a near-zero fresh $v$. At the end, between 27\%
+and 99\% of units are dead, more at higher learning rates. The weight-side interventions keep learning for all 100
+tasks and raise mean accuracy by 50 points or more. Permuted MNIST shows the same split with a milder decline.
+
+\textbf{The live-unit fraction predicts the optimizer-side results} (Fig.~\ref{fig:long}b). We build a lookup of
+accuracy against the fraction of live units and the learning rate from plain-Adam runs only. It predicts each
+held-out optimizer reset and the floor with $R^2$ between 0.93 and 0.98. It does not predict the weight-side
+interventions, which change the weights in other ways. For SGD it works only when the realized step size replaces
+the nominal learning rate. The fit is consistent with the optimizer acting on long-run plasticity only through how
+many units it leaves alive. A dead unit's incoming weights receive no gradient, so no optimizer state can revive
+them \citep{raadh2026dead}; resets can clear the first stage but not the second.
+
+\begin{figure}[t]
+\centering
+\includegraphics[scale=1]{figures/fig3_revival.pdf}
+\caption{\textbf{ReDo restarts revived weights with $v=0$, their first steps are about five times too large, and
+at learning rate $10^{-3}$ most revived units die again.} (a) Step size of revived weights relative to other weights: Eq.~\ref{eq:ratio}
+(line) and the measured median over the first 50 steps of each task (5 seeds, MLP-256). (b) Distribution of revived
+units' mean pre-activation on probe images 10 steps after revival, under ReDo, ReDo with a floor ($c=0.3$) on
+revived weights, and ReDo with a fresh-Adam restart (own bias-correction counter), against fresh units (MLP-256, lr
+$10^{-3}$, 40 tasks, 3 seeds). (c) Fraction of revived units that are dead again at the end of the task, at
+learning rate $10^{-3}$.}
+\label{fig:revival}
+\end{figure}
+
+\subsection{Reviving dead units recreates the early harm}
+\label{sec:revival}
+\textbf{ReDo gives revived weights the condition behind the first stage.} It sets their $m$ and $v$ to zero while
+the shared step count $t$ in Eq.~\ref{eq:adam} stays large, so the bias correction is close to 1 and no longer
+offsets the zero start. Suppose a revived weight then sees a constant gradient $g$. After $n$ steps,
+Eq.~\ref{eq:moments} gives $m_n=(1-\beta_1^n)g$ and $v_n=(1-\beta_2^n)g^2$, so its step relative to that of a weight
+whose averages have settled on the same gradient is
+\begin{equation}
+\frac{|\Delta w_n^{\text{revived}}|}{|\Delta w^{\text{settled}}|}\;\approx\;\frac{1-\beta_1^{\,n}}{\sqrt{1-\beta_2^{\,n}}}.
+\label{eq:ratio}
+\end{equation}
+The gradient average $m$ recovers within about $1/(1-\beta_1)=10$ steps, while $v$ needs about $1/(1-\beta_2)=1{,}000$,
+so the ratio peaks at 6.6 near $n=12$ and averages 5.6 over the first 50 steps. \textbf{The measured ratio matches}
+(Fig.~\ref{fig:revival}a): over their first 50 steps, revived weights move 4.2 times (learning rate $10^{-3}$) and
+5.8 times ($3\times10^{-4}$) as far per step as the other weights. Real gradients are not constant, which lowers the
+ratio somewhat. Giving each weight its own step count, restarted at revival, makes the ratio exactly 1.
+
+\textbf{The oversized steps send revived units back below zero} (Fig.~\ref{fig:revival}b,c). A fresh unit fires on
+about half the probe images, with mean pre-activation near zero. A revived unit starts from this fresh
+distribution, but after 10 steps under ReDo its median pre-activation is $-1.7$ in MLP-256 and $-3.1$ in MLP-1024,
+and it fires on no probe image. At learning rate $10^{-3}$, 61\% (MLP-256) and 72\% (MLP-1024) of revived units are
+dead again at the end of the task. With a floor of $c=0.3$ on the revived weights, their pre-activations stay near
+the fresh distribution and re-death falls to 6\% and 43\%. Correcting the bias of $m$ alone gives full-size momentum
+over a near-zero $v$; it is the extreme case, with 81 to 83\% re-death. The oversized steps are larger and more
+variable in the narrower network, which answers whether revived units are more spread out in a small network than
+in a large one.
+
+\begin{figure}[t]
+\centering
+\includegraphics[scale=1]{figures/fig4_repair.pdf}
+\caption{\textbf{A floor on revived weights' $v$ improves ReDo where ReDo falls short and costs little where it
+does not.} (a, b) Accuracy over the last 10 tasks for ReDo and ReDo with a floor ($c=0.3$) on revived weights only,
+on three networks at two learning rates; mean $\pm$ SD over 5 seeds. (c) ResNet-18 with group normalization on
+random-label CIFAR-100, learning rate $3\times10^{-3}$, mean accuracy over tasks 1 to 29 (every method fails the
+first task, task 0); mean $\pm$ SD and individual seeds (4 seeds), floor $c=0.1$ on revived weights.}
+\label{fig:repair}
+\end{figure}
+
+\subsection{A floor on revived weights raises ReDo's accuracy}
+\label{sec:repair}
+\textbf{On MLP-256, flooring only the revived weights gives the same gain as flooring every weight.} A floor
+($c=0.1$) on revived weights raises ReDo's accuracy over the last ten tasks from 0.955 to 0.979 at learning rate
+$10^{-3}$ and from 0.532 to 0.614 at $3\times10^{-4}$, the same as a floor on every weight. A floor on every weight
+except the revived ones gives nothing.
+
+\textbf{A stronger floor on revived weights raises ReDo's accuracy in all four MLP-256 and CNN settings}
+(Fig.~\ref{fig:repair}a,b; Table~\ref{tab:restarts}). Table~\ref{tab:restarts} compares the restart rules. A floor
+with $c=0.3$ on revived weights raises ReDo's accuracy by 2.7 and 14.8 points on MLP-256 and by 8.4 and 25.1 points
+on the CNN; all four gains remain significant after Holm correction (corrected $p\le0.025$). On MLP-1024, where
+ReDo alone reaches 1.000 and 0.975, the same floor ties at $10^{-3}$ and costs 0.8 points at $3\times10^{-4}$. It is
+not the best rule everywhere: restarts that give $v$ its own bias correction score highest on the CNN at $10^{-3}$
+but fall below ReDo on MLP-256 at $10^{-3}$. The fresh-Adam restart nearly removes re-death there (2\% of revived
+units, Fig.~\ref{fig:revival}c) and leaves fewer dead units than ReDo, yet learns worse, so its deficit has a cause
+other than dead units that we have not identified.
+
+\begin{table}[t]
+\centering\small
+\caption{\textbf{A floor of $c=0.3$ on revived weights is the only restart rule significantly above ReDo in all four settings.}
+Accuracy over the last 10 of 100 (MLP-256) or 50 (CNN) random-label tasks, mean $\pm$ SD over 5 seeds; best per
+column in bold. Floors use $c=0.1$ unless marked; ``revived only'' applies the floor only to revived weights.}
+\label{tab:restarts}
+\setlength{\tabcolsep}{4pt}
+\begin{tabular}{lcccc}
+\toprule
+& \multicolumn{2}{c}{MLP-256} & \multicolumn{2}{c}{CNN}\\
+Restart of revived weights & lr $10^{-3}$ & lr $3\times10^{-4}$ & lr $10^{-3}$ & lr $3\times10^{-4}$ \\
+\midrule
+ReDo ($m=v=0$, shared step count) & .955 $\pm$ .009 & .532 $\pm$ .023 & .841 $\pm$ .057 & .399 $\pm$ .036 \\
+floor on all weights & .978 $\pm$ .007 & .613 $\pm$ .042 & .875 $\pm$ .035 & .592 $\pm$ .034 \\
+floor, revived only & .979 $\pm$ .005 & .614 $\pm$ .063 & .834 $\pm$ .079 & .667 $\pm$ .022 \\
+floor $c=0.3$, revived only & \textbf{.982} $\pm$ .004 & .680 $\pm$ .026 & .925 $\pm$ .029 & .650 $\pm$ .030 \\
+floor, revived only, first 100 steps & .968 $\pm$ .006 & .696 $\pm$ .049 & .792 $\pm$ .041 & \textbf{.675} $\pm$ .024 \\
+own bias correction, $m$ and $v$ (fresh Adam) & .869 $\pm$ .044 & .702 $\pm$ .058 & .993 $\pm$ .003 & .425 $\pm$ .020 \\
+own bias correction, $m$ only & .813 $\pm$ .059 & .487 $\pm$ .025 & .279 $\pm$ .060 & .155 $\pm$ .010 \\
+own bias correction, $v$ only & .793 $\pm$ .047 & \textbf{.722} $\pm$ .057 & \textbf{.995} $\pm$ .004 & .457 $\pm$ .020 \\
+keep old $v$ & .966 $\pm$ .003 & .663 $\pm$ .013 & -- & -- \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+\textbf{On ResNet-18, batch normalization prevents the second stage; with group normalization ReDo with the floor
+never failed a task after the first} (Fig.~\ref{fig:repair}c). With batch normalization, ResNet-18 reaches 100\%
+accuracy on all 40 random-label CIFAR-100 tasks with no dead channels, so there is nothing to repair. Without
+normalization it does not train stably at any learning rate we tried ($10^{-3}$, $3\times10^{-4}$, $10^{-4}$). With
+group normalization at learning rate $3\times10^{-3}$, channels die while the network still trains. Every method
+fails the first task at this learning rate (below 0.12 accuracy, from the large initial steps), so we average over
+the remaining 29 and call a task \emph{failed} if its end-of-task accuracy is below 0.5. Adam reaches 0.872 with
+37\% of channels dead at the end and fails 2 to 6 tasks per seed. ReDo reaches 0.975 with 5\% dead ($p=0.03$
+against Adam) and fails a task in 2 of 4 seeds. ReDo with a floor on revived weights reaches 0.998 with 11\% dead and
+fails no task in any seed. Its mean gain over ReDo is not significant with 4 seeds ($p=0.21$).

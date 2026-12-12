@@ -1,0 +1,29 @@
+\section{Reflection on the use of AI tools}
+\label{sec:ai}
+\textbf{Tools and uses.} I used Claude (Anthropic) as a coding and writing assistant throughout, run as an agent that
+could edit files, launch experiments on cloud machines and the course GPU, and read results. It wrote most of the
+experiment and plotting code from my specifications (the hand-written Adam with editable state, the swap and
+partial-swap protocols, the ReDo variants, the neuron life-cycle logging), ran the sweeps, kept the experiment log,
+drafted figures, and drafted text for the reports, the talk and this paper, which I revised. I used it to search and
+summarize recent literature, and to explain concepts from neuroscience outside my background. The research
+questions, the hypotheses and the decisions about which experiments to run were mine; several came from course
+feedback (for example, tracking the distribution of revived units' inputs before and after revival).
+
+\textbf{Where it helped.} It made a large number of controlled runs possible in a few weeks: over 700 training runs across
+seeds, learning rates and interventions, each logged with the exact settings. The assistant was also useful for checking
+claims against the raw results before they went into a report.
+
+\textbf{Where it did not, and how I checked it.} Its drafts overstated results several times, and checking every
+number against the raw result files caught them: an early draft attributed the near-zero entries of $v$ to quiet
+units when half of them sit on blank pixels; another overstated how much of the network's own deficit lives in the
+optimizer state; a figure compared methods at a learning rate other than their best. It also made experimental
+mistakes that I caught: launching a batch of GPU runs twice, which caused out-of-memory failures, and shutting down a
+cloud machine before one run finished (the run was repeated). Its first conclusions about which restart rule works
+best changed as more controls came in, and the controls in Table~\ref{tab:restarts} were added for that reason. My
+midterm claim that a shorter optimizer memory adapts faster came from an analysis that compared settings at one
+shared learning rate; tuning each setting's learning rate, which the assistant ran at my request, showed the claim
+was a step-size effect, and I retracted it. Literature summaries were a second weak point: the assistant's summaries of
+recent preprints sometimes overstated what a paper showed, so each statement about a cited paper was checked against
+that paper's abstract, and each reference's authors and title against its arXiv or publisher page. Every
+number in this paper is produced by committed code from saved result files, listed in the experiment log in the
+repository.

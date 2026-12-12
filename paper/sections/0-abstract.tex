@@ -1,0 +1,14 @@
+\begin{abstract}
+A neural network trained on one task after another gradually loses the ability to learn new tasks, a failure
+called loss of plasticity. Adam, the most widely used optimizer, keeps a running memory of each weight's past
+gradients, and this memory is a natural suspect. We test it by swapping the optimizer's memory between a network
+that has trained on many tasks and a newly initialized one. The memory slows learning only for the first few tasks,
+through weights whose squared-gradient average $v$ fell close to zero while they were idle and that start learning
+again. After that, the damage is in the weights, as ReLU units that never fire, and no change to the optimizer we
+tested prevents it. Reviving those units (the ReDo method) restores learning, but ReDo restarts the revived weights
+with $v=0$. A short calculation from Adam's update rule predicts that their first steps are about five times too
+large; we measure four to six times, and at the higher learning rate we test, most revived units stop firing again
+within the same task. A lower bound on $v$ for the revived weights alone reduces this second death and raises
+ReDo's accuracy by 3 to 25 points on a multilayer perceptron and a small convolutional network. All tasks are
+random-label memorization streams built from MNIST and CIFAR-100.
+\end{abstract}

@@ -1,0 +1,20 @@
+# exp9 ReDo arm, run on cloud computer "Physics 240 exp9 B" (full per-task JSON stayed there; this is the summary)
+# task cond lr seed: end-of-task accuracy tasks 1-10, 91-100, all; dormant fraction at the end; accuracy 25 steps in (last 10 tasks)
+permuted adam_b0.9_redo 0.0003 0 first10=0.925 last10=0.936 all=0.935 dorm_last=0.039 at25_last10=0.814
+permuted adam_b0.9_redo 0.0003 1 first10=0.926 last10=0.935 all=0.934 dorm_last=0.053 at25_last10=0.805
+permuted adam_b0.9_redo 0.0003 2 first10=0.922 last10=0.932 all=0.930 dorm_last=0.039 at25_last10=0.801
+permuted adam_b0.9_redo 0.001 0 first10=0.943 last10=0.944 all=0.945 dorm_last=0.176 at25_last10=0.844
+permuted adam_b0.9_redo 0.001 1 first10=0.943 last10=0.945 all=0.945 dorm_last=0.180 at25_last10=0.844
+permuted adam_b0.9_redo 0.001 2 first10=0.940 last10=0.941 all=0.941 dorm_last=0.180 at25_last10=0.842
+randlabel adam_b0.9_redo 0.0001 0 first10=0.378 last10=0.313 all=0.367 dorm_last=0.010 at25_last10=0.115
+randlabel adam_b0.9_redo 0.0001 1 first10=0.370 last10=0.322 all=0.373 dorm_last=0.002 at25_last10=0.113
+randlabel adam_b0.9_redo 0.0001 2 first10=0.373 last10=0.320 all=0.367 dorm_last=0.006 at25_last10=0.118
+randlabel adam_b0.9_redo 0.0003 0 first10=0.739 last10=0.511 all=0.575 dorm_last=0.064 at25_last10=0.128
+randlabel adam_b0.9_redo 0.0003 1 first10=0.736 last10=0.501 all=0.566 dorm_last=0.070 at25_last10=0.124
+randlabel adam_b0.9_redo 0.0003 2 first10=0.716 last10=0.526 all=0.570 dorm_last=0.068 at25_last10=0.130
+randlabel adam_b0.9_redo 0.001 0 first10=0.772 last10=0.944 all=0.894 dorm_last=0.178 at25_last10=0.170
+randlabel adam_b0.9_redo 0.001 1 first10=0.865 last10=0.953 all=0.910 dorm_last=0.207 at25_last10=0.174
+randlabel adam_b0.9_redo 0.001 2 first10=0.722 last10=0.949 all=0.887 dorm_last=0.209 at25_last10=0.173
+randlabel adam_b0.9_redo 0.003 0 first10=0.404 last10=0.783 all=0.793 dorm_last=0.344 at25_last10=0.146
+randlabel adam_b0.9_redo 0.003 1 first10=0.437 last10=0.790 all=0.803 dorm_last=0.379 at25_last10=0.144
+randlabel adam_b0.9_redo 0.003 2 first10=0.392 last10=0.778 all=0.788 dorm_last=0.361 at25_last10=0.142

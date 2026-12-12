@@ -1,0 +1,33 @@
+\section{Related work}
+\textbf{Loss of plasticity.} \citet{dohare2024loss} established loss of plasticity across supervised and
+reinforcement learning and proposed continual backprop, which replaces low-utility units. \citet{lyle2023understanding}
+showed that resetting Adam's state does not restore plasticity and tied the loss to changes in the loss landscape;
+\citet{lyle2024disentangling} separated several causes (unit saturation, preactivation shift, weight norm growth)
+and found that combining layer normalization with weight decay helps across settings, and
+\citet{lyle2024normalization} related weight norm growth to a decaying effective learning rate. Other mechanisms
+proposed include spectral collapse of the weights \citep{prakash2026spectral} and gradient dynamics trapped on
+manifolds created by saturated or duplicated units \citep{joudaki2026barriers}. Closest to our second stage,
+\citet{nakatsuka2026asymmetric} show that at each task switch the output layer, still tuned to the old task, sends back
+gradients that push hidden units' inputs negative, which accounts for why ReLU units die in the random-label streams
+we use.
+\citet{liu2026gradual} argue that much of the loss comes from abrupt task switches. These works locate the loss in
+the weights or their geometry. We measure directly how much is stored in the optimizer state, and when.
+
+\textbf{Reviving units and resetting the optimizer.} ReDo \citep{sokar2023dormant} re-initializes dormant units in
+deep RL; self-normalized resets \citep{farias2025snr} decide when to reset with a hypothesis test; shrink-and-perturb
+\citep{ash2020warm} and regenerative regularization \citep{kumar2023maintaining} pull all weights toward
+initialization; \citet{robine2026load} keep units' firing rates in range with per-unit thresholds. In deep RL,
+resetting Adam's moments when the target network changes improves performance \citep{asadi2023resetting}. We find
+that revival methods inherit the optimizer problem we identify, and we propose a correction. \citet{raadh2026dead} shows that a
+dead BatchNorm--ReLU unit cannot leave the dead set under SGD or Adam from a zero optimizer state; we observe the
+corresponding behavior in our streams.
+
+\textbf{Optimizer-state surgery.} Swapping or transplanting optimizer state at fixed weights has recently been
+used to show that Adam's moments change later learning \citep{takahashi2026matched,xu2026stored}, outside the study
+of plasticity. We use the same surgery to locate plasticity loss over the course of training.
+
+\textbf{Metaplasticity.} The BCM rule's sliding threshold makes a synapse that has been quiet easier to potentiate,
+and the threshold returns to its usual level soon after activity resumes
+\citep{bienenstock1982theory,abraham1996metaplasticity}. Adam's per-weight step size grows in the same way after a
+quiet period, but $v$ takes about $1/(1-\beta_2)=1{,}000$ steps to recover, which is the source of the early damage
+we find.
