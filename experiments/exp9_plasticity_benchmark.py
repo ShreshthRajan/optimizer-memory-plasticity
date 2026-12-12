@@ -251,6 +251,7 @@ def main():
     ap.add_argument("--batch", type=int, default=128)
     ap.add_argument("--width", type=int, default=256)
     ap.add_argument("--threads", type=int, default=1)
+    ap.add_argument("--live", action="store_true", help="print one line per task (for the demo video) and write to results/exp9/demo")
     a = ap.parse_args()
     global WIDTH
     WIDTH = a.width; torch.set_num_threads(a.threads)
@@ -351,12 +352,14 @@ def main():
         rec["final_acc"].append(accs[-1]); rec["acc_at_25"].append(accs[0]); rec["auc"].append(float(np.mean(accs)))
         d, e, w = diagnostics(model, xprobe if perm is None else xprobe[:, perm])
         rec["dormant"].append(d); rec["erank"].append(e); rec["wnorm"].append(w); rec["upd_rms"].append(float(np.mean(rms)))
+        if a.live:
+            print(f"[{time.time() - t0:7.1f}s] {a.cond} task {k + 1:3d}/{a.n_tasks}  accuracy {accs[-1]:.3f}  dead units {d:.0%}", flush=True)
     rec["seconds"] = time.time() - t0
     if cbp is not None:
         rec["cbp_replaced"] = cbp.n_replaced
     if wmode.startswith("redo"):
         rec["step_revived_vs_rest"] = rec_steps     # [mean |u| revived, mean |u| rest, n revived entries] per task
-    out = os.path.join(HERE, "..", "results", "exp9", a.task)
+    out = os.path.join(HERE, "..", "results", "exp9", "demo" if a.live else a.task)
     os.makedirs(out, exist_ok=True)
     with open(os.path.join(out, f"{a.cond}{'' if a.width == 256 else f'_w{a.width}'}_lr{a.lr:g}_s{a.seed}.json"), "w") as f:
         json.dump(rec, f)
