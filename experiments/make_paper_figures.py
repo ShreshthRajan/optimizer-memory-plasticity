@@ -59,7 +59,7 @@ fig.tight_layout(); fig.savefig(os.path.join(OUT, "fig1_swap.pdf")); plt.close(f
 # ---------------- Figure 2: long run, optimizer vs weight interventions; live-unit law ----------------
 A, C = load("randlabel"), load("randlabel_cloudC")
 law = json.load(open(os.path.join(RES, "state_law_randlabel.json")))
-fig, ax = plt.subplots(1, 2, figsize=(5.8, 2.9), gridspec_kw={"width_ratios": [1.5, 1]})
+fig, ax = plt.subplots(1, 2, figsize=(6.4, 2.6), gridspec_kw={"width_ratios": [1.5, 1]})
 for key, name, c, ls in [(("adam_b0.9", 1e-4), "Adam", RED, "-"), (("adam_b0.9_reset_both_wu", 1e-4), "Adam, state reset each task", RED, "--"),
                          (("sgdm", 3e-3), "SGD with momentum", GREY, "-"), (("adam_b0.9_snp", 3e-4), "shrink-and-perturb", BLUE, "--"),
                          (("adam_b0.9_redo", 1e-3), "ReDo", BLUE, "-")]:
@@ -68,15 +68,15 @@ for key, name, c, ls in [(("adam_b0.9", 1e-4), "Adam", RED, "-"), (("adam_b0.9_r
     sm = np.convolve(m, np.ones(5) / 5, "valid"); ss = np.convolve(sd, np.ones(5) / 5, "valid"); x = np.arange(len(sm)) + 3
     ax[0].plot(x, sm, ls, color=c, lw=1.4, label=f"{name} ({key[1]:g})"); ax[0].fill_between(x, sm - ss, sm + ss, color=c, alpha=0.12, lw=0)
 ax[0].axhline(0.1, color=GREY, ls=":", lw=1)
-ax[0].set(xlabel="task", ylabel="end-of-task accuracy", ylim=(0, 1), xlim=(0, 100), title="(a) 100 random-label tasks (learning rate)")
-ax[0].legend(frameon=False, fontsize=9, loc="upper center", bbox_to_anchor=(0.5, -0.3), ncol=2)
+ax[0].set(xlabel="task", ylabel="end-of-task accuracy", ylim=(0, 1), xlim=(0, 100), title="(a) accuracy over 100 random-label tasks")
+fig.legend(*ax[0].get_legend_handles_labels(), frameon=False, fontsize=8.5, loc="lower center", ncol=3, bbox_to_anchor=(0.5, -0.22), title="method (best learning rate)", title_fontsize=8.5)
 names = ["adam_b0.9_redo", "adam_b0.9_snp", "adam_b0.9_reset_m", "adam_b0.9_reset_both", "adam_b0.9_reset_both_wu", "adam_b0.9_vfloor"]
 pretty = ["ReDo", "shrink-and-perturb", "reset $m$", "reset $m$ and $v$", "reset + warmup", "floor on $v$"]
 r2 = [law["per_arm"][c]["live x lr"] for c in names]
 ax[1].barh(range(len(names)), [max(r, 0) for r in r2], color=[LBLUE, LBLUE, BLUE, BLUE, BLUE, BLUE])
 for i, r in enumerate(r2):
-    ax[1].text(max(r, 0) + 0.02, i, f"{r:.2f}", va="center", fontsize=9)
-ax[1].set_yticks(range(len(names)), pretty); ax[1].set(xlim=(0, 1.15), xlabel="held-out $R^2$", title="(b) prediction from live units + lr")
+    ax[1].text(max(r, 0) + 0.02, i, f"{r:.2f}" if r > 0 else "below 0", va="center", fontsize=9)
+ax[1].set_yticks(range(len(names)), pretty); ax[1].set(xlim=(0, 1.15), xlabel="held-out $R^2$", title="(b) predicted from live units")
 fig.tight_layout(); fig.savefig(os.path.join(OUT, "fig2_long_run.pdf")); plt.close(fig)
 
 # ---------------- Figure 3: oversized steps of revived weights, and what happens to revived units ----------------

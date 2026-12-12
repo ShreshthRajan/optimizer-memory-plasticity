@@ -1,7 +1,8 @@
 # Code for "Optimizer Memory as Metaplasticity" (Physics 240 final paper)
 
 Everything in the paper is produced by the scripts in `experiments/` from the result files in `results/`.
-`paper/` holds the LaTeX source and figures. `EXPERIMENTS.md` logs every experiment's task, network, intervention,
+`paper/` holds the LaTeX source, figures and compiled PDF (`paper/main.pdf`). `demo_video.mp4` is a
+three-minute narrated walkthrough of the main results. `EXPERIMENTS.md` logs every experiment's task, network, intervention,
 seeds and result.
 
 ## Setup
