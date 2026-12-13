@@ -2,7 +2,7 @@
 
 Everything in the paper is produced by the scripts in `experiments/` from the result files in `results/`.
 `paper/` holds the LaTeX source, figures and compiled PDF (`paper/main.pdf`). `demo_video.mp4` is a
-narrated walkthrough of the main results, ending with a live run made with
+34-second live run (Adam, ReDo, ReDo + floor) made with
 `python exp9_plasticity_benchmark.py --task randlabel --n_tasks 40 --lr 3e-4 --cond <arm> --live` for the arms
 `adam_b0.9`, `adam_b0.9_redo` and `adam_b0.9_redo_frev0.3` (logs and the render script in `experiments/demo/`). `EXPERIMENTS.md` logs every experiment's task, network, intervention,
 seeds and result.
